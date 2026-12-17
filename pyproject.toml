@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ecdlp-lab"
+version = "0.2.0"
+description = "Empirical, educational comparison of ECDLP attacks on toy elliptic curves"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = ["numpy>=1.24", "z3-solver>=4.12"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "matplotlib>=3.7"]
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+py-modules = ["ecdlp_lab", "ecdlp_experiments", "ecdlp_leak2", "ecdlp_pohlig", "ecdlp_published", "ecdlp_detect", "secp256k1_audit"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

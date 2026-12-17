@@ -32,7 +32,11 @@ Some script output labels are in Arabic; numbers and code are language-independe
 
 ## Results
 
-**Classical generic attacks (≈20-bit curve):** brute force is already slow at 18 bits; BSGS and rho solve it in milliseconds.
+**Classical generic attacks** (reproducible: `python scripts/run_benchmarks.py --only generic`):
+
+![generic timing](results/fig_generic_timing.png)
+
+Brute force is already slow at 18–20 bits. BSGS and rho both scale like √n; in this pure-Python setup BSGS is faster in wall-clock time at 14–30 bits (about 3× faster than rho at 30 bits), because rho pays for more group operations per step. Rho's real advantage is memory: it needs O(1) storage versus O(√n) for BSGS, which matters at cryptographic sizes.
 
 **Direct SAT/SMT (z3, bit-vector encoding of double-and-add):**
 
@@ -65,19 +69,41 @@ This breaks *weak* curves only. secp256k1's prime order gives the attack nothing
 
 **Initial minors + Schur complement (Abdullah–Mahalanobis–Mallick):** it works on small curves, but the number of kernels needed grows fast (avg. 5.7 at 18 bits → 140 at 24 bits; 2/6–3/6 success within 400 kernels at 27–30 bits with n' = ⌈bits/5⌉, which may be slightly too small). Measured log-log slope of kernels vs. n: 0.57 (n'=⌈bits/3⌉) and 0.70 (n'=⌈bits/5⌉), on 6 targets per size — a small, noisy sample. Wall-clock time per success scaled much worse (~0.9).
 
-**Detection-fraction measurement (`ecdlp_detect.py`):** at fixed solution density, the share of existing zero-sum k-subsets caught by the 2-minor + Schur search drops fast with k:
+**Detection-fraction measurement (`ecdlp_detect.py`, reproducible via `scripts/run_benchmarks.py --only detection`):** at roughly fixed solution density, the share of existing zero-sum k-subsets caught by the 2-minor + Schur search drops fast with k:
 
-| k | solutions / kernel | caught (2-minor + Schur) |
-|---|---|---|
-| 6 | 6.7 | 41.2 % |
-| 9 | 6.2 | 5.1 % |
-| 12 | 11.1 | 0.51 % |
-| 15 | 34.7 | 0.027 % |
-| 18 | 54.8 | 0 found among ~27,000 solutions |
+![detection fraction](results/fig_detection_fraction.png)
 
-Every detected support was verified to be a genuine zero-sum subset. Limitations: k is a multiple of 3, one curve per k, solution densities differ between rows, and this describes one specific detector — it does not refute the authors' broader conjecture that *some* small set of minors suffices. I did not do an exhaustive literature search, so I make no priority claim for this measurement.
+| k | solutions / kernel | caught (2-minor + Schur), benchmark script | caught, larger one-off runs |
+|---|---|---|---|
+| 6 | 6.7 | 41.2 % | 41.2 % |
+| 9 | 6.2 | 5.1 % | 5.1 % |
+| 12 | 11.2 | 0.42 % (1,500 kernels) | 0.51 % (2,500 kernels) |
+| 15 | 34.9 | 0.017 % (1,200 kernels, 7 hits) | 0.027 % (2,500 kernels, 23 hits) |
+| 18 | 54.8 | not run | 0 hits among ~27,000 solutions |
+
+Differences between the two columns for k ≥ 12 are sampling noise (few hits). Every detected support was verified to be a genuine zero-sum subset. Limitations: k is a multiple of 3, one curve per k, solution densities differ between rows, and this describes one specific detector — it does not refute the authors' broader conjecture that *some* small set of minors suffices. I did not do an exhaustive literature search, so I make no priority claim for this measurement.
 
 **secp256k1 parameter audit:** `n` is prime, cofactor 1, not anomalous, embedding degree > 100,000 (MOV impractical). The curve's own order has no small factors. One of its six CM twists has order 3²·13²·3319·22639·(220-bit prime), which matters for implementations that skip on-curve point validation (invalid-curve attacks). These are known facts, recomputed here.
+
+## Tests and reproducibility
+
+```bash
+pip install -e ".[dev]"
+pytest -q                                  # 13 fast tests (~6 s): group law, solvers, S3, Pohlig-Hellman, minors, MITM counter, secp256k1 constants
+python scripts/run_benchmarks.py --quick   # regenerates results/*.csv and figures with fixed seeds
+```
+
+CI runs the test suite on Python 3.10–3.12 (`.github/workflows/ci.yml`). Absolute timings depend on your machine; the shapes and ratios should reproduce.
+
+## Roadmap
+
+- [ ] Binary-field curves (where the published minors / SAT results live) for a like-for-like comparison
+- [ ] Confidence intervals and larger samples for every scaling slope
+- [ ] A 3-minor detector and a theoretical explanation for the detection-fraction decay
+- [ ] Rewrite the hot loops in Rust/C or use PARI to go beyond the 31-bit numpy limit
+- [ ] Jupyter notebooks that walk through each attack for teaching
+
+Contributions, corrections and replication reports are welcome — see `CONTRIBUTING.md`.
 
 ## Honest limitations
 
@@ -97,6 +123,18 @@ Every detected support was verified to be a genuine zero-sum subset. Limitations
 ## ملخص بالعربي
 
 مشروع تعليمي يقارن هجمات ECDLP على منحنيات صغيرة بنفس صيغة secp256k1: brute force وBSGS وrho وSAT ومحاكاة Shor وPohlig–Hellman وطرق منشورة (المصفوفات وindex calculus). **المشروع ما يكسر secp256k1**، ويوضح تجريبياً ليش المنحنى الحقيقي محمي. فيه أيضاً فحص لمعاملات secp256k1 وقياس لنسبة الحلول اللي تكتشفها طريقة الـ minors.
+
+## Support the project
+
+This is a free, open-source educational project. If it helped you learn or you want to see more experiments like it, you can support it voluntarily. Donations are optional and do not buy any influence on results.
+
+| Asset | Network (choose exactly this one) | Address |
+|---|---|---|
+| USDT | Tron (TRC20) | `TXtEUEHTvpjxjqNzjzQnQiHtTky7DNHFqM` |
+| ETH | BNB Smart Chain (BEP20) | `0xc8630d0645b87c03c3144ed6b96a3197416322d7` |
+| BTC | Bitcoin | `1Km3EYipxnxqtZfxTw5UKfPUuj4qrukpJf` |
+
+Always check the network before sending: funds sent on a different network may be lost. These are deposit addresses of an exchange account, so very small amounts may fall below the exchange's minimum deposit. Verify the addresses here against the repository's README on GitHub before sending. Stars and bug reports help just as much.
 
 ## License
 

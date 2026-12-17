@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+title: "ECDLP Lab: an empirical comparison of attacks on toy elliptic curves"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - given-names: "YOUR_FIRST_NAME"
+    family-names: "YOUR_FAMILY_NAME"
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/Venom-iq/ecdlp-lab"
