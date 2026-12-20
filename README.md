@@ -1,5 +1,7 @@
 # ECDLP Lab
 
+[![tests](https://github.com/Venom-iq/ecdlp-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Venom-iq/ecdlp-lab/actions/workflows/ci.yml)
+
 An empirical, educational comparison of attacks on the **elliptic curve discrete logarithm problem** (find `k` from `Q = kG`) on small curves `y² = x³ + 7 (mod p)` — the same equation form as Bitcoin's secp256k1.
 
 > **This project does not break secp256k1 and makes no such claim.** Everything here is a re-implementation of known methods on toy-size curves, to measure how each one scales. secp256k1 has a prime group order (cofactor 1) of ~2²⁵⁶; the best known generic attacks need ~2¹²⁸ steps.
@@ -85,6 +87,10 @@ Differences between the two columns for k ≥ 12 are sampling noise (few hits). 
 
 **secp256k1 parameter audit:** `n` is prime, cofactor 1, not anomalous, embedding degree > 100,000 (MOV impractical). The curve's own order has no small factors. One of its six CM twists has order 3²·13²·3319·22639·(220-bit prime), which matters for implementations that skip on-curve point validation (invalid-curve attacks). These are known facts, recomputed here.
 
+## Notebooks
+
+- `notebooks/01_bsgs_walkthrough.ipynb` — baby-step giant-step explained step by step on a toy curve, with timings and the numbers showing why it fails on secp256k1.
+
 ## Tests and reproducibility
 
 ```bash
@@ -101,7 +107,7 @@ CI runs the test suite on Python 3.10–3.12 (`.github/workflows/ci.yml`). Absol
 - [ ] Confidence intervals and larger samples for every scaling slope
 - [ ] A 3-minor detector and a theoretical explanation for the detection-fraction decay
 - [ ] Rewrite the hot loops in Rust/C or use PARI to go beyond the 31-bit numpy limit
-- [ ] Jupyter notebooks that walk through each attack for teaching
+- [ ] More Jupyter notebooks (done: `notebooks/01_bsgs_walkthrough.ipynb`; next: Pohlig–Hellman on weak curves, Pollard rho)
 
 Contributions, corrections and replication reports are welcome — see `CONTRIBUTING.md`.
 
